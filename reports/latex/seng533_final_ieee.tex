@@ -1,0 +1,322 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{dblfloatfix}
+\usepackage{balance}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3pt}
+\hyphenation{PostgreSQL VirtualBox}
+\begin{document}
+\title{Operating-System Effects on Large SQL SELECT Query Performance\\\large A Virtualized Comparison of MySQL and PostgreSQL}
+\author{\IEEEauthorblockN{Aadi Chauhan  \quad $\bullet$ \quad  Joshua Kim  \quad $\bullet$ \quad  Alyan Qureshi  \quad $\bullet$ \quad  Jaival Patel  \quad $\bullet$ \quad  Isaac Jacob}\IEEEauthorblockA{SENG 533 --- Final Project Report  |  Group 6}}
+\maketitle
+\begin{abstract}
+We measured client-observed latency for complete-result SQL SELECT statements returning 0.1\%, 1\% or 10\% of deterministic tables containing 1, 10 or 50 million rows. The final virtualized evaluation covers Ubuntu Server 26.04, Debian 12, Windows Server 2022 and Red Hat Enterprise Linux 9.9, with MySQL 8.4.13 and PostgreSQL 17.12. One warm-up preceded five timed repetitions for each of 72 configurations, yielding 360 verified measurements. On a shared Windows host, Ubuntu 26.04 consistently showed lower MySQL mean latency than Debian 12; at 50M rows and 0.1\% selection, the means were 30.47 and 143.90 s respectively. PostgreSQL for the same workload took 3.82 and 3.92 s. On a second shared host, Windows Server 2022 had lower MySQL latency than RHEL 9.9, while RHEL had substantially lower PostgreSQL latency. Because physical host and virtualization paths differ between these host pairs, the results characterize tested configurations rather than isolated operating-system effects.
+\end{abstract}
+\begin{IEEEkeywords}operating systems, database benchmarking, SQL, MySQL, PostgreSQL, virtualization, latency\end{IEEEkeywords}
+\noindent{\footnotesize\textit{Final four-operating-system dataset verified December 13, 2026: 360 measured SELECT executions across 72 configurations. Cross-host differences remain confounded by physical hardware and virtualization settings. Source code and measurement data are documented in the linked repository.}}\par\smallskip
+\noindent{\footnotesize\textbf{Public repository:} \url{https://github.com/aadic0/Performance-Query-Tool}.}\par\smallskip
+\section{Introduction}
+Relational database read latency is affected by more than the SQL statement alone. Operating-system scheduling, filesystem and memory management, storage behavior, and the database engine itself can influence elapsed time, particularly as datasets increase in size. Choosing a database engine without considering its deployment environment may therefore overlook an important source of performance variability.
+
+The project evaluates three questions: (1) How does operating-system choice affect end-to-end latency for the same SELECT workload and database engine? (2) How do table size and selected-result fraction affect performance? (3) What system-level resource patterns accompany slower queries? These questions are studied using direct measurement of virtualized systems, rather than simulation.
+
+A key distinction is that the dependent variable is the time observed by a Python client to execute a SELECT and retrieve every matching row; it is not solely the server's internal execution time. This reflects a realistic data-retrieval operation but introduces client-processing and communication overhead that must be held as constant as possible.
+
+\section{Background and Related Work}
+Existing comparisons often focus on differences between database engines. For example, Salunke and Ouda [1] proposed a benchmarking framework and compared PostgreSQL and MySQL for application-oriented SELECT and INSERT workloads. Their work reinforces the need to specify the workload and measurement procedure, but their results should not be generalized to operating-system selection under our controlled query design.
+
+The TPC-H benchmark [2] provides a broader standardized decision-support workload with complex queries, dataset scales, and throughput measurements. Our study is not a TPC-H-compliant benchmark: it intentionally isolates a simpler family of unindexed, full-row SELECT queries to examine scaling and cross-environment variation. A previous virtualization-focused PostgreSQL study by Minhas [3] explored the overhead introduced by running database workloads in virtual machines, motivating careful treatment of virtualization as part of the experimental system.
+
+PostgreSQL and MySQL both document alternative execution plans, including sequential/table scans and indexed paths [4,5]. Because the benchmark predicates filter an unindexed category column, the design makes a full-table scan plausible, but the actual execution plan is not assumed without measurement. Oracle VirtualBox documents the NAT translation and forwarding mechanisms used in the client-to-guest architecture [6].
+
+The study evaluates four guest operating systems, two DBMS engines, three table sizes and three result fractions. Measurements from the two physical hosts are retained with their host identifiers, allowing more defensible within-host contrasts (Ubuntu versus Debian; Windows Server versus RHEL) than comparisons pooled across hardware.
+
+\section{Experimental Methodology}
+\subsection{Factors and controlled configuration}
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE I. Experimental factors and controlled setup.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.13\textwidth}Yp{0.16\textwidth}}
+\toprule
+\textbf{Factor} & \textbf{Levels / setup} & \textbf{Status} \\
+\midrule
+Guest OS & Ubuntu 26.04; Debian 12; Windows Server 2022; RHEL 9.9 & All four measured \\
+DBMS & MySQL 8.4.13; PostgreSQL 17.12 & Verified on all four OS \\
+Table size & 1M, 10M, 50M rows & All sizes on all OS \\
+SELECT output & 0.1\%, 1\%, 10\% of table rows & Three queries per table \\
+VM allocation & 4 vCPUs; 4096 MiB; 100 GiB dynamic VDI & Reported all; physical hosts differ \\
+Repetitions & 1 warm-up + 5 measured per condition & 360 verified timed observations \\
+Cache treatment & Repeat-query execution after validation/warm-up & No controlled cold-cache factor \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+The original proposal specified Ubuntu Server 24.04, Debian 12, Windows Server 2022 and RHEL 10.2, with PostgreSQL 16. During implementation Ubuntu was updated to 26.04 and PostgreSQL to 17; Windows Server 2025 was considered but Windows Server 2022 was used because PostgreSQL 17 could be installed reliably there. RHEL 9.9 replaced 10.2 when the newer OS did not boot in the teammate's Hyper-V-backed VirtualBox environment (RHEL 10 specifies x86-64-v3) [8]. All four systems were tested with MySQL 8.4.13 and PostgreSQL 17.12, 4 vCPUs, 4096 MiB allocated RAM and 100 GiB dynamically allocated disks. Controlled cold-cache testing was removed; all official runs used one unmeasured warm-up.
+
+\subsection{Deterministic dataset and SELECT workloads}
+Each engine receives a logically equivalent table with columns id (BIGINT primary key), category (INTEGER), amount (INTEGER), and payload (VARCHAR(24)). For row identifier n, category = n mod 1000, amount = n mod 10000, and payload is the zero-padded 16-digit representation of n. No secondary index is created on category. Data are generated from integer sequences, so the three predicates select known numbers of rows for each table size.
+
+\noindent{\ttfamily\scriptsize SELECT id, category, amount, payload FROM bench\_data WHERE category < 1;    -- 0.1\%}\par
+\noindent{\ttfamily\scriptsize SELECT id, category, amount, payload FROM bench\_data WHERE category < 10;   -- 1\%}\par
+\noindent{\ttfamily\scriptsize SELECT id, category, amount, payload FROM bench\_data WHERE category < 100;  -- 10\%}\par
+\begin{table}[!t]
+\centering
+{\footnotesize\textbf{TABLE II. SELECT workload result cardinalities.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\columnwidth}{CCCC}
+\toprule
+\textbf{Table rows} & \textbf{SELECT 0.1\%} & \textbf{SELECT 1\%} & \textbf{SELECT 10\%} \\
+\midrule
+1,000,000 & 1,000 & 10,000 & 100,000 \\
+10,000,000 & 10,000 & 100,000 & 1,000,000 \\
+50,000,000 & 50,000 & 500,000 & 5,000,000 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+These percentages describe rows returned, not necessarily rows read internally. The benchmark retrieves all matching records in batches of 10,000, verifies the result count, and computes an ID checksum. It does not use LIMIT, COUNT, or AVG as the timed workloads.
+
+\subsection{Procedure and metrics}
+For each DBMS and table size, the host-side bench.py loader recreates bench\_data, inserts deterministic records, runs ANALYZE, and validates table cardinality and query selectivity. Before the timed measurements, the run procedure also performs full-table and predicate count verification; one additional execution of each query serves as an unrecorded warm-up. Five subsequent executions are timed using Python's high-resolution performance counter. Timings include server processing, result transfer through the connection, and Python row fetching/checksum computation. Raw CSV, summary CSV, run metadata, and dataset metadata are retained separately for each guest OS and engine.
+
+The primary response is client-observed SELECT latency including server processing, transport, row fetching and ID checksumming. For each condition we calculate the mean, median, sample standard deviation and two-sided 95\% Student-t confidence interval for the mean (five sequential runs; t critical = 2.776). These intervals quantify short-run variability, not variation across days or hosts; the samples may be serially correlated. Linux vmstat/iostat and Windows Performance Monitor logs provide supplementary utilization context for the 50M workloads.
+
+\subsection{Infrastructure and test setup}
+Each guest contains both MySQL and PostgreSQL; benchmark client scripts ran on the corresponding Windows physical host, connecting to the guest via VirtualBox NAT and port forwarding/SSH tunneling. Ubuntu 26.04 and Debian 12 were measured on win-aadi with Python 3.14.2. The win-aadi physical host used Windows 11 Home (build 26300), an Intel Core i7-14650HX (16 cores/24 logical processors), 31.7 GiB RAM, and a Micron 2500 953.9 GiB NVMe SSD. RHEL 9.9 and Windows Server 2022 were measured on win-alyan with Python 3.12.2; that host was reported to have an Intel i7-11370H (4 cores/8 threads), 16 GiB RAM, a 512 GB Samsung NVMe SSD and VirtualBox 7.2 operating through Hyper-V. Equal VM allocations do not eliminate physical-host or hypervisor differences. Server build metadata confirm MySQL 8.4.13 and PostgreSQL 17.12 on all guests, including Ubuntu's MySQL 8.4.13-0ubuntu0.26.04.1 and PostgreSQL 17.12-1.pgdg26.04+1.
+
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE III. Experimental hardware and software configurations.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.28\textwidth}Y}
+\toprule
+\textbf{Confirmed experimental setup} & \textbf{Specification} \\
+\midrule
+Host / workload generator & win-aadi (Windows 11 Home; i7-14650HX, 16C/24T; 31.7 GiB RAM; Micron 2500 NVMe, 953.9 GiB): Ubuntu 26.04 and Debian 12. win-alyan (i7-11370H, 4C/8T; 16 GiB RAM; Samsung NVMe, 512 GB): RHEL 9.9 and Windows Server 2022 \\
+Guests and hypervisor & VirtualBox; Ubuntu + Debian on win-aadi; RHEL + Windows Server on win-alyan (Hyper-V-backed VirtualBox 7.2) \\
+Compute & 4 vCPUs and 4096 MiB allocated RAM per VM \\
+Disk & 100 GiB dynamically allocated VDI per VM; Debian guest 97G root filesystem \\
+Swap & Debian observed approximately 974 MiB swap; Ubuntu swap and all guest server defaults require archival confirmation \\
+Database versions & MySQL 8.4.13 and PostgreSQL 17.12 on all four guests \\
+Connectivity & Windows host-side client; VirtualBox NAT with local-only forwarded SSH / database tunnels where configured \\
+Results paths & results/<host>/<guest OS>/<db>/<row count>/; raw, summary and metadata \\
+Resource monitoring & 50M Linux vmstat/iostat logs and Windows Performance Monitor logs \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+\noindent{\footnotesize\textit{Infrastructure limitations to disclose: the host specifications for win-aadi were provided from Windows PowerShell after the archived runs, while its precise VirtualBox execution mode was not independently captured; the complete RHEL guest-info file is missing. Guest filesystem/cache/database defaults and exact connection transport should be compared before making causal OS claims.}}\par
+\section{Experiment Status and Data Coverage}
+The final archive contains 72 verified experimental conditions (4 operating systems $\times$ 2 databases $\times$ 3 table sizes $\times$ 3 SELECT workloads), each with five recorded runs, for 360 timed observations. An additional 30 Debian 100K-row smoke-test observations were excluded from the official matrix. All 24 official database-size datasets have source metadata; raw and summary files cover all 72 conditions. Across the four operating systems, expected and returned row counts match in every record, result ID checksums agree across all implementations, and no duplicate measurement keys were found. The mean values were recomputed directly from the raw CSVs.
+
+\section{Results}
+\subsection{Exploratory Ubuntu pilot (not pooled with final VM results)}
+A November 9 pilot tested MySQL 8.4.10 and PostgreSQL 17.10 on an Ubuntu environment using tables of 100K, 1M, and 10M rows. It used the same three SELECT result fractions and five measured repetitions, but it ran on a different machine configuration and with a different client/server arrangement from the final virtualized study. Its measurements demonstrate pipeline feasibility and motivate further investigation, not a quantitative operating-system ranking.
+
+\begin{table}[!t]
+\centering
+{\footnotesize\textbf{TABLE IV. Initial exploratory Ubuntu pilot means (ms).}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\columnwidth}{CCCC}
+\toprule
+\textbf{Rows} & \textbf{SELECT share} & \textbf{MySQL mean (ms)} & \textbf{PostgreSQL mean (ms)} \\
+\midrule
+100K & 0.1\% & 12.81 & 7.88 \\
+100K & 1\% & 16.01 & 6.09 \\
+100K & 10\% & 22.59 & 9.80 \\
+1M & 0.1\% & 113.41 & 34.37 \\
+1M & 1\% & 117.45 & 37.31 \\
+1M & 10\% & 203.49 & 71.11 \\
+10M & 0.1\% & 6,186.43 & 267.12 \\
+10M & 1\% & 5,801.24 & 321.88 \\
+10M & 10\% & 5,854.92 & 644.89 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table}
+In the exploratory pilot, PostgreSQL had a lower mean elapsed time for every tested condition. The MySQL 10M runs were substantially slower than its 1M runs, especially at low selectivity; the cause remains unestablished. These values will be described as pilot results and omitted from the final cross-OS statistical comparison.
+
+\subsection{Final VM measurements and statistical comparisons}
+The Debian-only reference (Table 5) includes two-sided 95\% Student-t intervals. The complete four-OS mean comparison is shown in Tables 7 and 8, with per-condition intervals in the supplementary summary CSV. All rows represent five sequential warmed measurements per condition; timing includes server execution, network/tunnel transport and Python row retrieval.
+
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE V. Verified Debian 12 SELECT latency (1M--50M). Each of the 18 conditions comprises five complete-result measurements after one warm-up.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.08\textwidth}p{0.08\textwidth}CCp{0.08\textwidth}}
+\toprule
+\textbf{Rows} & \textbf{SELECT} & \textbf{MySQL mean [95\% CI] (s)} & \textbf{PostgreSQL mean [95\% CI] (s)} & \textbf{MySQL / PG} \\
+\midrule
+1M & 0.1\% & 0.440 [0.345, 0.535] & 0.288 [0.223, 0.353] & 1.53$\times$ \\
+1M & 1\% & 0.385 [0.272, 0.499] & 0.249 [0.218, 0.280] & 1.55$\times$ \\
+1M & 10\% & 0.468 [0.415, 0.521] & 0.661 [0.347, 0.974] & 0.71$\times$ \\
+10M & 0.1\% & 21.65 [19.56, 23.73] & 0.974 [0.764, 1.185] & 22.22$\times$ \\
+10M & 1\% & 27.40 [22.25, 32.56] & 1.523 [1.338, 1.707] & 18.00$\times$ \\
+10M & 10\% & 22.26 [17.55, 26.96] & 6.659 [5.671, 7.647] & 3.34$\times$ \\
+50M & 0.1\% & 143.90 [123.05, 164.75] & 3.924 [3.667, 4.180] & 36.67$\times$ \\
+50M & 1\% & 141.53 [133.98, 149.08] & 5.491 [4.294, 6.688] & 25.77$\times$ \\
+50M & 10\% & 123.78 [115.28, 132.28] & 37.42 [33.74, 41.10] & 3.31$\times$ \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.78\textwidth]{image1.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 1.Debian 12 mean SELECT latency versus table size; vertical bars show 95\% t intervals (n = 5). Logarithmic axis; both engines run in the same guest, not on different operating systems.\par}
+\end{figure*}
+On Debian, PostgreSQL had lower mean latency for the 0.1\% and 1\% SELECTs at 1M rows, while MySQL was lower for the 10\% SELECT (0.468 versus 0.661 seconds). At 10M and 50M, PostgreSQL had lower mean latency for all three predicates. At 50M rows and 0.1\% SELECT, the Debian means were 143.90 seconds (MySQL) versus 3.92 seconds (PostgreSQL). A non-indexed filter makes full-table scans plausible, but measured execution plans and cache residency are unavailable, so the causes are not established.
+
+\subsection{Four-operating-system comparisons}
+The full results add 90 verified Ubuntu measurements on win-aadi and 180 verified Windows Server 2022/RHEL 9.9 measurements on win-alyan. Tables 7 and 8 provide all 36 conditions per DBMS (three table sizes $\times$ three SELECT shares $\times$ four operating systems). The physical hosts differ, so comparisons should principally be read within each host pair rather than as a single cross-host ranking.
+
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE VII. MySQL 8.4.13 mean client-observed SELECT latency (seconds; n=5 per condition). Debian/Ubuntu share win-aadi; RHEL/Windows Server share win-alyan.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.09\textwidth}p{0.09\textwidth}CCCC}
+\toprule
+\textbf{Rows} & \textbf{SELECT} & \textbf{Debian 12} & \textbf{RHEL 9.9} & \textbf{Win Server 2022} & \textbf{Ubuntu 26.04} \\
+\midrule
+1M & 0.1\% & 0.44 & 1.18 & 0.33 & 0.14 \\
+1M & 1\% & 0.39 & 1.33 & 0.62 & 0.14 \\
+1M & 10\% & 0.47 & 1.77 & 0.59 & 0.26 \\
+10M & 0.1\% & 21.65 & 51.56 & 25.36 & 6.45 \\
+10M & 1\% & 27.40 & 55.36 & 25.81 & 5.68 \\
+10M & 10\% & 22.26 & 63.91 & 30.97 & 5.62 \\
+50M & 0.1\% & 143.90 & 278.01 & 228.51 & 30.47 \\
+50M & 1\% & 141.53 & 284.70 & 226.94 & 35.40 \\
+50M & 10\% & 123.78 & 335.73 & 259.88 & 34.08 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE VIII. PostgreSQL 17.12 mean client-observed SELECT latency (seconds; n=5 per condition). Debian/Ubuntu share win-aadi; RHEL/Windows Server share win-alyan.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.09\textwidth}p{0.09\textwidth}CCCC}
+\toprule
+\textbf{Rows} & \textbf{SELECT} & \textbf{Debian 12} & \textbf{RHEL 9.9} & \textbf{Win Server 2022} & \textbf{Ubuntu 26.04} \\
+\midrule
+1M & 0.1\% & 0.29 & 0.28 & 0.51 & 0.23 \\
+1M & 1\% & 0.25 & 0.30 & 0.55 & 0.18 \\
+1M & 10\% & 0.66 & 0.75 & 1.89 & 0.34 \\
+10M & 0.1\% & 0.97 & 1.08 & 3.07 & 0.46 \\
+10M & 1\% & 1.52 & 1.44 & 4.63 & 0.59 \\
+10M & 10\% & 6.66 & 6.22 & 14.47 & 1.19 \\
+50M & 0.1\% & 3.92 & 6.86 & 103.43 & 3.82 \\
+50M & 1\% & 5.49 & 8.85 & 111.63 & 3.95 \\
+50M & 10\% & 37.42 & 29.55 & 181.74 & 7.71 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+Within win-aadi, Ubuntu 26.04 had lower MySQL mean latency than Debian 12 at all nine official workloads. For the 50M table, Ubuntu versus Debian averaged 30.47 versus 143.90 s (0.1\% SELECT), 35.40 versus 141.53 s (1\%), and 34.08 versus 123.78 s (10\%). PostgreSQL behaved more similarly for the 50M 0.1\% SELECT (3.82 versus 3.92 s), while Ubuntu was lower for 1\% (3.95 versus 5.49 s) and especially 10\% (7.71 versus 37.42 s). These differences could reflect OS/DBMS behavior, but guest caching, driver/kernel, setup and run-order differences are not isolated.
+
+Within win-alyan at 50M rows, Windows Server 2022 had lower MySQL mean latency than RHEL 9.9 for all SELECT fractions; RHEL was lower for PostgreSQL. For the 0.1\% SELECT, RHEL PostgreSQL averaged 6.86 s versus Windows Server's 103.43 s (15.1$\times$ higher on Windows); the MySQL means were 278.01 s on RHEL versus 228.51 s on Windows (1.22$\times$ higher on RHEL). The original figures show these same-host comparisons with 95\% confidence intervals; the supplementary CSV reports all 72 intervals.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{image3.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 3.MySQL 8.4.13 SELECT latency at 50M rows, RHEL 9.9 versus Windows Server 2022 on one physical host.\par}
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{image4.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 4.PostgreSQL 17.12 SELECT latency at 50M rows, RHEL 9.9 versus Windows Server 2022 on one physical host.\par}
+\end{figure}
+\subsubsection{Same-host Ubuntu 26.04 versus Debian 12}
+Ubuntu 26.04 and Debian 12 were benchmarked on win-aadi using the same host-side Python client and VM resource allocations. The figures show mean latency and within-session variation for each 50M-row SELECT fraction; they do not isolate operating-system changes from database configuration and caching differences.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{image6.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 5.Same-host MySQL 8.4.13 at 50M rows: Ubuntu Server 26.04 versus Debian 12; error bars are 95\% t intervals (n=5).\par}
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{image5.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 6.Same-host PostgreSQL 17.12 at 50M rows: Ubuntu Server 26.04 versus Debian 12; error bars are 95\% t intervals (n=5).\par}
+\end{figure}
+\subsection{Resource observations}
+Resource samples were collected during 50M tests on Debian and Ubuntu using guest vmstat/iostat, plus RHEL vmstat/iostat and Windows Performance Monitor. Samples can be aligned to the recorded query timestamps to exclude the load phase. On Debian, measured-window system CPU time averaged 31.4\% for MySQL and 10.6\% for PostgreSQL; corresponding guest idle shares were 64.8\% and 84.1\%. On Ubuntu, measured-window system shares were 25.6\% (MySQL; 500 samples) and 20.8\% (PostgreSQL; 78 samples), with idle shares of 67.6\% and 72.2\%. Ubuntu block-in averages were approximately 79,304 and 431,804 blocks/s, respectively. These are guest-wide one-second samples and are descriptive, not proof of the latency causes. Monitoring durations differ because benchmark durations differ.
+
+The Ubuntu logs used UTC timestamps consistent with the raw query records; only measured SELECT windows were included (not dataset generation or unmeasured warm-ups). Debian vmstat statistics were aligned similarly, accounting for local-time labeling. Differences in guest caching, OS memory policy, query plans, underlying host I/O, and driver behavior prevent deriving a single bottleneck from this telemetry. The supplied iostat files are preserved for follow-up rather than assigned to individual queries when time alignment is not reliable.
+
+\begin{table*}[!t]
+\centering
+{\footnotesize\textbf{TABLE VI. Descriptive means from timestamp-aligned Debian 50M vmstat data and Ubuntu 50M vmstat data; all percentages refer to aggregate guest CPU time.}\par}
+\vspace{3pt}
+{\scriptsize
+\begin{tabularx}{\textwidth}{p{0.19\textwidth}CCCCC}
+\toprule
+\textbf{50M measured run} & \textbf{Mean user CPU} & \textbf{Mean system CPU} & \textbf{Mean idle CPU} & \textbf{Mean I/O wait} & \textbf{vmstat block-in/s} \\
+\midrule
+Debian MySQL & 3.5\% & 31.4\% & 64.8\% & 0.23\% & 19,635 \\
+Debian PostgreSQL & 5.2\% & 10.6\% & 84.1\% & 0.11\% & 0.2 \\
+Ubuntu MySQL & 6.6\% & 25.6\% & 67.6\% & 0.11\% & 79,304 \\
+Ubuntu PostgreSQL & 6.5\% & 20.8\% & 72.2\% & 0.68\% & 431,804 \\
+\bottomrule
+\end{tabularx}
+}
+\end{table*}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.99\columnwidth]{image2.png}
+\par\vspace{2pt}
+{\footnotesize Fig. 2.Guest-wide CPU time shares during measured 50M-row queries (vmstat). Differences may reflect caching, query-plan and driver behavior; the data do not establish causality.\par}
+\end{figure}
+\section{Discussion and Threats to Validity}
+The largest validity threat is host/virtualization confounding. Ubuntu and Debian share win-aadi; RHEL 9.9 and Windows Server 2022 share win-alyan. Alyan's i7-11370H host used VirtualBox 7.2 through Hyper-V, a mode Oracle warns may impair performance [7]. Assigning identical 4-vCPU, 4-GiB VM quotas does not equalize underlying processors, SSDs, host scheduling or virtualization paths. Within-host comparisons are stronger than cross-host rankings, but still compare complete software stacks rather than the kernel alone. The timing also includes host-client transport and fetching.
+
+Other uncontrolled factors include filesystem choices, storage controllers and drivers, server default buffer sizes, indexing/optimizer differences, cache state, service ordering and VM boot/run ordering. Although query output counts and checksums match, the MySQL 50M and Windows PostgreSQL 50M latency differences need EXPLAIN plans and consistent resource capture to diagnose. A single-table unindexed SELECT benchmark is intentionally narrower than production systems with indexes, joins and concurrent clients.
+
+Cold-cache testing from the proposal was intentionally removed: the reported data characterize repeated queries after an explicit verification and one warm-up, not cold-start performance. Five sequential samples per condition support limited descriptive intervals but not stable P95/P99 estimates or strong host-generalizable effects. The unmeasured differences in host-side and guest-side configuration also limit causal claims. A stronger follow-up would cross over all guest operating systems between both physical hosts and repeat measurements on different days.
+
+\section{Conclusions and Future Work}
+All 360 official measurements are complete, with identical record checksums and SELECT cardinalities across the four operating systems. The results show substantial DBMS-by-guest-OS interactions, especially for 50M-row workloads. On win-aadi, Ubuntu MySQL had much lower latency than Debian MySQL at 50M rows (30.47 versus 143.90 s for 0.1\%), whereas PostgreSQL was similar on that particular predicate (3.82 versus 3.92 s). On win-alyan, Windows Server MySQL outperformed RHEL MySQL for the same predicate (228.51 versus 278.01 s), but RHEL PostgreSQL outperformed Windows PostgreSQL (6.86 versus 103.43 s). These are observations about the tested deployments, not a universal OS ranking.
+
+Next steps include reproducing a representative subset of configurations across the same physical host, inspecting EXPLAIN execution plans and database buffer allocations, and comparing calibrated resource and disk traces. The study intentionally omitted cold-cache measurements and substituted Windows Server 2022/RHEL 9.9 for planned newer versions. For reproducibility, the repository documents benchmark scripts, metadata, raw measurements, confidence-interval summaries and monitoring logs; credentials are excluded. The public GitHub repository URL and the physical hardware specifications for win-aadi were supplied after the final run; repeatability would benefit from saved configuration snapshots for both hosts.
+
+\section{Individual Contributions}
+All five members contributed equally through collaborative experiment planning, implementation, benchmarking, troubleshooting, and report discussions. Aadi Chauhan and Joshua Kim worked together on the win-aadi host, which tested Debian 12 and Ubuntu 26.04. Alyan Qureshi, Jaival Patel and Isaac Jacob worked together on the win-alyan host, which tested Windows Server 2022 and RHEL 9.9. The team coordinated the workload design and evaluation process across both machines.
+
+\balance
+\begin{thebibliography}{8}
+\bibitem{r1} S. V. Salunke and A. Ouda, ``A Performance Benchmark for the PostgreSQL and MySQL Databases,'' Future Internet, vol. 16, no. 10, art. 382, 2024. \url{https://doi.org/10.3390/fi16100382}
+\bibitem{r2} Transaction Processing Performance Council, ``TPC-H: Decision Support Benchmark.'' \url{https://www.tpc.org/tpch/}
+\bibitem{r3} U. F. Minhas, ``A Performance Evaluation of Database Systems on Virtual Machines,'' University of Waterloo Technical Report CS-2008-01, 2008. \url{https://uwspace.uwaterloo.ca/items/5af52d9f-5a76-4782-9415-1c628862cdcc}
+\bibitem{r4} PostgreSQL Global Development Group, ``PostgreSQL 17 Documentation: Using EXPLAIN.'' \url{https://www.postgresql.org/docs/17/using-explain.html}
+\bibitem{r5} Oracle, ``MySQL 8.4 Reference Manual: Understanding the Query Execution Plan.'' \url{https://dev.mysql.com/doc/refman/8.4/en/execution-plan-information.html}
+\bibitem{r6} Oracle, ``VirtualBox 7.2 User Guide: Virtual Networking.'' \url{https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html}
+\bibitem{r7} Oracle, ``Oracle VirtualBox 7.2 User Guide: Advanced Topics --- Hyper-V host support and possible performance degradation.'' \url{https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/AdvancedTopics.html}
+\bibitem{r8} Red Hat, ``RHEL 10.2 Release Notes: Architecture support (x86-64-v3 minimum).'' \url{https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/10.2_release_notes/index}
+\end{thebibliography}
+\end{document}
