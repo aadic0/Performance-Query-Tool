@@ -1,0 +1,5 @@
+PyMySQL>=1.1,<2
+psycopg[binary]>=3.2,<4
+python-dotenv>=1,<2
+matplotlib>=3.9,<4
+scipy>=1.13,<2

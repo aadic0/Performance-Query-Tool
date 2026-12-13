@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-aadi,ubuntu-26.04,mysql,8.4.13-0ubuntu0.26.04.1,10000000,select_0_1pct,0.1,10000,warmed,main,5,6453.53,6475.09,66.1,6351.184,6522.588
+win-aadi,ubuntu-26.04,mysql,8.4.13-0ubuntu0.26.04.1,10000000,select_1pct,1.0,100000,warmed,main,5,5676.421,5252.697,664.397,5132.576,6425.602
+win-aadi,ubuntu-26.04,mysql,8.4.13-0ubuntu0.26.04.1,10000000,select_10pct,10.0,1000000,warmed,main,5,5623.347,5618.655,26.014,5600.134,5662.03

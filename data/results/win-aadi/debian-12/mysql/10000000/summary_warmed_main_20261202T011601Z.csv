@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-aadi,debian-12,mysql,8.4.13,10000000,select_0_1pct,0.1,10000,warmed,main,5,21647.643,21406.004,1680.89,19377.145,23921.136
+win-aadi,debian-12,mysql,8.4.13,10000000,select_1pct,1.0,100000,warmed,main,5,27404.723,27535.775,4151.988,20885.56,32200.162
+win-aadi,debian-12,mysql,8.4.13,10000000,select_10pct,10.0,1000000,warmed,main,5,22256.501,20783.902,3786.674,19577.677,28807.709

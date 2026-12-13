@@ -1,0 +1,16 @@
+timestamp_utc,host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,expected_rows,run,cache_state,run_label,latency_ms,returned_rows,id_checksum
+2026-12-02T00:50:03.807921+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_0_1pct,0.1,100,1,warmed,main,47.281,100,5050000
+2026-12-02T00:50:03.867429+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_0_1pct,0.1,100,2,warmed,main,59.282,100,5050000
+2026-12-02T00:50:03.929746+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_0_1pct,0.1,100,3,warmed,main,61.766,100,5050000
+2026-12-02T00:50:03.995701+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_0_1pct,0.1,100,4,warmed,main,65.753,100,5050000
+2026-12-02T00:50:04.060798+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_0_1pct,0.1,100,5,warmed,main,63.585,100,5050000
+2026-12-02T00:50:04.163009+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_1pct,1.0,1000,1,warmed,main,34.158,1000,49604500
+2026-12-02T00:50:04.218475+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_1pct,1.0,1000,2,warmed,main,55.356,1000,49604500
+2026-12-02T00:50:04.272293+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_1pct,1.0,1000,3,warmed,main,53.712,1000,49604500
+2026-12-02T00:50:04.311287+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_1pct,1.0,1000,4,warmed,main,38.824,1000,49604500
+2026-12-02T00:50:04.373217+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_1pct,1.0,1000,5,warmed,main,61.783,1000,49604500
+2026-12-02T00:50:04.496201+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_10pct,10.0,10000,1,warmed,main,54.713,10000,495595000
+2026-12-02T00:50:04.532248+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_10pct,10.0,10000,2,warmed,main,35.939,10000,495595000
+2026-12-02T00:50:04.575636+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_10pct,10.0,10000,3,warmed,main,43.259,10000,495595000
+2026-12-02T00:50:04.629687+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_10pct,10.0,10000,4,warmed,main,53.941,10000,495595000
+2026-12-02T00:50:04.687879+00:00,win-aadi,debian-12,mysql,8.4.13,100000,select_10pct,10.0,10000,5,warmed,main,58.076,10000,495595000

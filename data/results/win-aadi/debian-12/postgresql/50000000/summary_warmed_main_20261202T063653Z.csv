@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-aadi,debian-12,postgresql,"PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",50000000,select_0_1pct,0.1,50000,warmed,main,5,3923.71,3997.413,206.425,3602.239,4144.209
+win-aadi,debian-12,postgresql,"PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",50000000,select_1pct,1.0,500000,warmed,main,5,5490.94,5890.037,964.022,4249.206,6641.398
+win-aadi,debian-12,postgresql,"PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",50000000,select_10pct,10.0,5000000,warmed,main,5,37420.064,38534.042,2963.633,34074.032,41012.547

@@ -1,0 +1,10 @@
+{
+  "host_id": "win-aadi",
+  "guest_os": "debian-12",
+  "db": "postgresql",
+  "table_rows": 100000,
+  "client_os": "Windows-11-10.0.26200-SP0",
+  "client_python": "3.14.2",
+  "utc": "2026-12-02T00:49:51.279242+00:00",
+  "load_success": true
+}

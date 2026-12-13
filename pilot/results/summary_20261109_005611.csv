@@ -1,0 +1,7 @@
+database,query,n,mean_ms,median_ms,min_ms,max_ms,stddev_ms
+mysql,avg_10pct,5,88.1021,87.2397,81.6571,94.3401,5.4856
+mysql,count_1pct,5,74.549,73.4571,69.5335,81.2095,4.8905
+mysql,fetch_1pct,5,126.4571,125.8702,116.7994,136.7889,7.1545
+postgresql,avg_10pct,5,22.126,22.0036,21.5599,23.3752,0.7328
+postgresql,count_1pct,5,21.613,19.8233,19.5616,25.2096,2.6648
+postgresql,fetch_1pct,5,67.2062,27.8083,25.272,225.6159,88.577

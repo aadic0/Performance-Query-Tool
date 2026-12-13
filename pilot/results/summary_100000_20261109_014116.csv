@@ -1,0 +1,7 @@
+db,table_rows,query,selectivity_pct,returned_rows,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+mysql,100000,select_0_1pct,0.1,100,5,12.811,12.535,0.856,12.105,14.159
+postgresql,100000,select_0_1pct,0.1,100,5,7.876,7.74,1.02,7.021,9.565
+mysql,100000,select_1pct,1.0,1000,5,16.012,16.169,1.489,14.265,17.856
+postgresql,100000,select_1pct,1.0,1000,5,6.09,5.163,1.96,4.698,9.447
+mysql,100000,select_10pct,10.0,10000,5,22.594,23.01,1.273,21.206,24.189
+postgresql,100000,select_10pct,10.0,10000,5,9.797,8.567,3.376,6.093,14.283

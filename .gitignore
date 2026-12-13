@@ -1,0 +1,11 @@
+# Local credentials and virtual environments
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.vdi
+*.vbox
+*.iso
+.DS_Store

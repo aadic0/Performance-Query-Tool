@@ -1,0 +1,20 @@
+{
+  "host_id": "win-aadi",
+  "guest_os": "ubuntu-26.04",
+  "db": "mysql",
+  "table_rows": 10000000,
+  "client_os": "Windows-11-10.0.26300-SP0",
+  "client_python": "3.14.2",
+  "utc": "2026-12-13T22:10:34.974163+00:00",
+  "server_version": "8.4.13-0ubuntu0.26.04.1",
+  "only_query": null,
+  "repeats": 5,
+  "warmups": 1,
+  "batch_size": 10000,
+  "cache_state": "warmed",
+  "run_label": "main",
+  "preflight_skipped": false,
+  "statement_template": "SELECT id,category,amount,payload FROM bench_data WHERE category < ?",
+  "raw_csv": "results\\win-aadi\\ubuntu-26_04\\mysql\\10000000\\raw_warmed_main_20261213T220847Z.csv",
+  "summary_csv": "results\\win-aadi\\ubuntu-26_04\\mysql\\10000000\\summary_warmed_main_20261213T220847Z.csv"
+}

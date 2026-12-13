@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-alyan,rhel-9,postgresql,"PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17), 64-bit",10000000,select_0_1pct,0.1,10000,warmed,main,5,1080.973,1057.414,101.203,957.524,1205.685
+win-alyan,rhel-9,postgresql,"PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17), 64-bit",10000000,select_1pct,1.0,100000,warmed,main,5,1444.165,1465.336,86.918,1314.579,1531.575
+win-alyan,rhel-9,postgresql,"PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17), 64-bit",10000000,select_10pct,10.0,1000000,warmed,main,5,6220.167,6216.302,136.847,6021.523,6387.243

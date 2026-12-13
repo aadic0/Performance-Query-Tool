@@ -1,0 +1,20 @@
+{
+  "host_id": "win-alyan",
+  "guest_os": "rhel-9",
+  "db": "postgresql",
+  "table_rows": 1000000,
+  "client_os": "Windows-11-10.0.26300-SP0",
+  "client_python": "3.12.2",
+  "utc": "2026-12-10T18:35:41.823558+00:00",
+  "server_version": "PostgreSQL 17.12 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17), 64-bit",
+  "only_query": null,
+  "repeats": 5,
+  "warmups": 1,
+  "batch_size": 10000,
+  "cache_state": "warmed",
+  "run_label": "main",
+  "preflight_skipped": false,
+  "statement_template": "SELECT id,category,amount,payload FROM bench_data WHERE category < ?",
+  "raw_csv": "results\\win-alyan\\rhel-9\\postgresql\\1000000\\raw_warmed_main_20261210T183533Z.csv",
+  "summary_csv": "results\\win-alyan\\rhel-9\\postgresql\\1000000\\summary_warmed_main_20261210T183533Z.csv"
+}

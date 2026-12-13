@@ -1,0 +1,20 @@
+{
+  "host_id": "win-aadi",
+  "guest_os": "ubuntu-26.04",
+  "db": "postgresql",
+  "table_rows": 10000000,
+  "client_os": "Windows-11-10.0.26300-SP0",
+  "client_python": "3.14.2",
+  "utc": "2026-12-13T22:45:51.627967+00:00",
+  "server_version": "PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg26.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",
+  "only_query": null,
+  "repeats": 5,
+  "warmups": 1,
+  "batch_size": 10000,
+  "cache_state": "warmed",
+  "run_label": "main",
+  "preflight_skipped": false,
+  "statement_template": "SELECT id,category,amount,payload FROM bench_data WHERE category < ?",
+  "raw_csv": "results\\win-aadi\\ubuntu-26_04\\postgresql\\10000000\\raw_warmed_main_20261213T224538Z.csv",
+  "summary_csv": "results\\win-aadi\\ubuntu-26_04\\postgresql\\10000000\\summary_warmed_main_20261213T224538Z.csv"
+}

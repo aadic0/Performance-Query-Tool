@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-aadi,ubuntu-26.04,postgresql,"PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg26.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",10000000,select_0_1pct,0.1,10000,warmed,main,5,458.595,450.749,33.648,435.925,517.089
+win-aadi,ubuntu-26.04,postgresql,"PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg26.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",10000000,select_1pct,1.0,100000,warmed,main,5,587.416,607.226,31.319,544.576,611.279
+win-aadi,ubuntu-26.04,postgresql,"PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg26.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit",10000000,select_10pct,10.0,1000000,warmed,main,5,1190.845,1156.427,113.101,1108.932,1389.941

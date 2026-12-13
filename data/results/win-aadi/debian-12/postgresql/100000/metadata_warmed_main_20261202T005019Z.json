@@ -1,0 +1,20 @@
+{
+  "host_id": "win-aadi",
+  "guest_os": "debian-12",
+  "db": "postgresql",
+  "table_rows": 100000,
+  "client_os": "Windows-11-10.0.26200-SP0",
+  "client_python": "3.14.2",
+  "utc": "2026-12-02T00:50:24.299249+00:00",
+  "server_version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "only_query": null,
+  "repeats": 5,
+  "warmups": 1,
+  "batch_size": 10000,
+  "cache_state": "warmed",
+  "run_label": "main",
+  "preflight_skipped": false,
+  "statement_template": "SELECT id,category,amount,payload FROM bench_data WHERE category < ?",
+  "raw_csv": "results\\win-aadi\\debian-12\\postgresql\\100000\\raw_warmed_main_20261202T005019Z.csv",
+  "summary_csv": "results\\win-aadi\\debian-12\\postgresql\\100000\\summary_warmed_main_20261202T005019Z.csv"
+}

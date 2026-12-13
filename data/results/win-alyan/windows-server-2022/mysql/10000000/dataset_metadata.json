@@ -1,0 +1,10 @@
+{
+  "host_id": "win-alyan",
+  "guest_os": "windows-server-2022",
+  "db": "mysql",
+  "table_rows": 10000000,
+  "client_os": "Windows-11-10.0.26300-SP0",
+  "client_python": "3.12.2",
+  "utc": "2026-12-09T22:22:26.360678+00:00",
+  "load_success": true
+}

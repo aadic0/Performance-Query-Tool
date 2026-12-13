@@ -1,0 +1,16 @@
+timestamp_utc,host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,expected_rows,run,cache_state,run_label,latency_ms,returned_rows,id_checksum
+2026-12-09T22:18:27.572853+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,1,warmed,main,314.885,1000,500500000
+2026-12-09T22:18:27.844766+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,2,warmed,main,271.516,1000,500500000
+2026-12-09T22:18:28.164368+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,3,warmed,main,319.179,1000,500500000
+2026-12-09T22:18:28.540054+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,4,warmed,main,362.327,1000,500500000
+2026-12-09T22:18:28.944219+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,5,warmed,main,403.692,1000,500500000
+2026-12-09T22:18:29.768698+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_1pct,1.0,10000,1,warmed,main,506.686,10000,4996045000
+2026-12-09T22:18:30.576253+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_1pct,1.0,10000,2,warmed,main,807.1,10000,4996045000
+2026-12-09T22:18:31.256878+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_1pct,1.0,10000,3,warmed,main,680.557,10000,4996045000
+2026-12-09T22:18:31.963208+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_1pct,1.0,10000,4,warmed,main,706.111,10000,4996045000
+2026-12-09T22:18:32.341033+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_1pct,1.0,10000,5,warmed,main,377.541,10000,4996045000
+2026-12-09T22:18:33.917751+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_10pct,10.0,100000,1,warmed,main,695.87,100000,49955950000
+2026-12-09T22:18:34.418232+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_10pct,10.0,100000,2,warmed,main,500.773,100000,49955950000
+2026-12-09T22:18:35.276374+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_10pct,10.0,100000,3,warmed,main,857.683,100000,49955950000
+2026-12-09T22:18:35.725148+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_10pct,10.0,100000,4,warmed,main,447.774,100000,49955950000
+2026-12-09T22:18:36.157873+00:00,win-alyan,windows-server-2022,mysql,8.4.13,1000000,select_10pct,10.0,100000,5,warmed,main,432.789,100000,49955950000

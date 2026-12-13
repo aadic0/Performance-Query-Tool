@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-alyan,windows-server-2022,mysql,8.4.13,50000000,select_0_1pct,0.1,50000,warmed,main,5,228506.867,228156.428,1695.281,226582.792,230606.477
+win-alyan,windows-server-2022,mysql,8.4.13,50000000,select_1pct,1.0,500000,warmed,main,5,226942.603,225315.339,4386.825,223968.495,234573.842
+win-alyan,windows-server-2022,mysql,8.4.13,50000000,select_10pct,10.0,5000000,warmed,main,5,259879.976,259551.658,1718.019,257579.172,262301.653

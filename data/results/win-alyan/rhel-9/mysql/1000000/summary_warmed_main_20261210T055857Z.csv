@@ -1,0 +1,4 @@
+host_id,guest_os,db,server_version,table_rows,query,selectivity_pct,returned_rows,cache_state,run_label,n,mean_ms,median_ms,stddev_ms,min_ms,max_ms
+win-alyan,rhel-9,mysql,8.4.13,1000000,select_0_1pct,0.1,1000,warmed,main,5,1177.607,1156.609,53.391,1133.219,1258.536
+win-alyan,rhel-9,mysql,8.4.13,1000000,select_1pct,1.0,10000,warmed,main,5,1333.534,1324.155,17.666,1320.931,1363.596
+win-alyan,rhel-9,mysql,8.4.13,1000000,select_10pct,10.0,100000,warmed,main,5,1772.672,1785.521,157.063,1603.211,1951.62
