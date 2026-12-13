@@ -4,6 +4,8 @@
 
 A reproducible experimental comparison of complete-result SQL `SELECT` workloads on **MySQL 8.4.13** and **PostgreSQL 17.12** hosted in four VirtualBox guest operating systems.
 
+**[Read the final six-page IEEE paper (PDF)](reports/SENG533_Final_Report_IEEE.pdf)** · [LaTeX source](reports/latex/seng533_final_ieee.tex) · [Verified four-OS raw dataset](data/analysis/official_raw_4os.csv) · [Statistical summary](data/analysis/official_summary_4os.csv)
+
 ## Study overview
 
 | Guest OS | Physical host | DBMSs | Official rows tested |
@@ -102,7 +104,9 @@ The November pilot used a different hardware/client configuration and database v
 - `pilot/` — exploratory November code and observations, **not** official final-run data.
 - `figures/` — published visualizations.
 
-If the distribution uses compressed archives under `packages/`, extract those archives at the repository root before running the analysis script.
+**Resource-monitoring logs:** The original 50M-run `vmstat`, `iostat`, and Windows performance-counter logs are compressed together as [`packages/Monitoring.tar.xz`](packages/Monitoring.tar.xz) to keep the repository manageable. Extract from the repository root with `tar -xJf packages/Monitoring.tar.xz`; this creates `data/monitoring/` with the original logs under host/OS subfolders.
+
+**Official-versus-smoke-test distinction:** `data/results/` also preserves Debian's 100K smoke test. Running `analyze.py` over that whole tree includes the 30 smoke-test observations. Use `data/analysis/official_raw_4os.csv` and `data/analysis/official_summary_4os.csv` for the **360 official final measurements** only. The `pilot/` tree is exploratory November material and should not be pooled with final measurements. The LaTeX source in `reports/latex/` includes all image assets needed to rebuild the paper.
 
 ## Contributors
 
