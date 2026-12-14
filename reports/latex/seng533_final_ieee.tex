@@ -13,6 +13,7 @@
 \usepackage{microtype}
 \usepackage{dblfloatfix}
 \usepackage{balance}
+\usepackage[hidelinks]{hyperref}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
 \renewcommand{\arraystretch}{1.14}
@@ -27,7 +28,7 @@ We measured client-observed latency for complete-result SQL SELECT statements re
 \end{abstract}
 \begin{IEEEkeywords}operating systems, database benchmarking, SQL, MySQL, PostgreSQL, virtualization, latency\end{IEEEkeywords}
 \noindent{\footnotesize\textit{Final four-operating-system dataset verified December 13, 2026: 360 measured SELECT executions across 72 configurations. Cross-host differences remain confounded by physical hardware and virtualization settings. Source code and measurement data are documented in the linked repository.}}\par\smallskip
-\noindent{\footnotesize\textbf{Public repository:} \url{https://github.com/aadic0/Performance-Query-Tool}.}\par\smallskip
+\noindent{\footnotesize\textbf{Public repository:} \href{https://github.com/aadic0/Performance-Query-Tool}{\texttt{github.com/aadic0/Performance-Query-Tool}}.}\par\smallskip
 \section{Introduction}
 Relational database read latency is affected by more than the SQL statement alone. Operating-system scheduling, filesystem and memory management, storage behavior, and the database engine itself can influence elapsed time, particularly as datasets increase in size. Choosing a database engine without considering its deployment environment may therefore overlook an important source of performance variability.
 
@@ -66,7 +67,7 @@ Cache treatment & Repeat-query execution after validation/warm-up & No controlle
 \end{tabularx}
 }
 \end{table*}
-The original proposal specified Ubuntu Server 24.04, Debian 12, Windows Server 2022 and RHEL 10.2, with PostgreSQL 16. During implementation Ubuntu was updated to 26.04 and PostgreSQL to 17; Windows Server 2025 was considered but Windows Server 2022 was used because PostgreSQL 17 could be installed reliably there. RHEL 9.9 replaced 10.2 when the newer OS did not boot in the teammate's Hyper-V-backed VirtualBox environment (RHEL 10 specifies x86-64-v3) [8]. All four systems were tested with MySQL 8.4.13 and PostgreSQL 17.12, 4 vCPUs, 4096 MiB allocated RAM and 100 GiB dynamically allocated disks. Controlled cold-cache testing was removed; all official runs used one unmeasured warm-up.
+The original proposal specified Ubuntu Server 24.04, Debian 12, Windows Server 2022 and RHEL 10.2, with PostgreSQL 16. During implementation Ubuntu was updated to 26.04 and PostgreSQL to 17; Windows Server 2025 was considered but Windows Server 2022 was used because PostgreSQL 17 could be installed reliably there. RHEL 9.9 replaced 10.2 when the newer OS did not boot in the machine's Hyper-V-backed VirtualBox environment (RHEL 10 specifies x86-64-v3) [8]. All four systems were tested with MySQL 8.4.13 and PostgreSQL 17.12, 4 vCPUs, 4096 MiB allocated RAM and 100 GiB dynamically allocated disks. Controlled cold-cache testing was removed; all official runs used one unmeasured warm-up.
 
 \subsection{Deterministic dataset and SELECT workloads}
 Each engine receives a logically equivalent table with columns id (BIGINT primary key), category (INTEGER), amount (INTEGER), and payload (VARCHAR(24)). For row identifier n, category = n mod 1000, amount = n mod 10000, and payload is the zero-padded 16-digit representation of n. No secondary index is created on category. Data are generated from integer sequences, so the three predicates select known numbers of rows for each table size.
@@ -113,7 +114,7 @@ Host / workload generator & win-aadi (Windows 11 Home; i7-14650HX, 16C/24T; 31.7
 Guests and hypervisor & VirtualBox; Ubuntu + Debian on win-aadi; RHEL + Windows Server on win-alyan (Hyper-V-backed VirtualBox 7.2) \\
 Compute & 4 vCPUs and 4096 MiB allocated RAM per VM \\
 Disk & 100 GiB dynamically allocated VDI per VM; Debian guest 97G root filesystem \\
-Swap & Debian observed approximately 974 MiB swap; Ubuntu swap and all guest server defaults require archival confirmation \\
+Swap & Debian: approximately 974 MiB observed; Ubuntu: not recorded in the available system logs \\
 Database versions & MySQL 8.4.13 and PostgreSQL 17.12 on all four guests \\
 Connectivity & Windows host-side client; VirtualBox NAT with local-only forwarded SSH / database tunnels where configured \\
 Results paths & results/<host>/<guest OS>/<db>/<row count>/; raw, summary and metadata \\
@@ -122,7 +123,7 @@ Resource monitoring & 50M Linux vmstat/iostat logs and Windows Performance Monit
 \end{tabularx}
 }
 \end{table*}
-\noindent{\footnotesize\textit{Infrastructure limitations to disclose: the host specifications for win-aadi were provided from Windows PowerShell after the archived runs, while its precise VirtualBox execution mode was not independently captured; the complete RHEL guest-info file is missing. Guest filesystem/cache/database defaults and exact connection transport should be compared before making causal OS claims.}}\par
+\noindent{\footnotesize\textit{Infrastructure limitation: win-aadi host specifications were collected from Windows PowerShell after the benchmark runs, and its precise VirtualBox execution mode was not independently recorded.}}\par
 \section{Experiment Status and Data Coverage}
 The final archive contains 72 verified experimental conditions (4 operating systems $\times$ 2 databases $\times$ 3 table sizes $\times$ 3 SELECT workloads), each with five recorded runs, for 360 timed observations. An additional 30 Debian 100K-row smoke-test observations were excluded from the official matrix. All 24 official database-size datasets have source metadata; raw and summary files cover all 72 conditions. Across the four operating systems, expected and returned row counts match in every record, result ID checksums agree across all implementations, and no duplicate measurement keys were found. The mean values were recomputed directly from the raw CSVs.
 
@@ -312,7 +313,7 @@ All five members contributed equally through collaborative experiment planning, 
 \begin{thebibliography}{8}
 \bibitem{r1} S. V. Salunke and A. Ouda, ``A Performance Benchmark for the PostgreSQL and MySQL Databases,'' Future Internet, vol. 16, no. 10, art. 382, 2024. \url{https://doi.org/10.3390/fi16100382}
 \bibitem{r2} Transaction Processing Performance Council, ``TPC-H: Decision Support Benchmark.'' \url{https://www.tpc.org/tpch/}
-\bibitem{r3} U. F. Minhas, ``A Performance Evaluation of Database Systems on Virtual Machines,'' University of Waterloo Technical Report CS-2008-01, 2008. \url{https://uwspace.uwaterloo.ca/items/5af52d9f-5a76-4782-9415-1c628862cdcc}
+\bibitem{r3} U. F. Minhas, ``A Performance Evaluation of Database Systems on Virtual Machines,'' University of Waterloo Technical Report CS-2008-01, 2008. \url{https://cs.uwaterloo.ca/research/tr/2008/CS-2008-01.pdf}
 \bibitem{r4} PostgreSQL Global Development Group, ``PostgreSQL 17 Documentation: Using EXPLAIN.'' \url{https://www.postgresql.org/docs/17/using-explain.html}
 \bibitem{r5} Oracle, ``MySQL 8.4 Reference Manual: Understanding the Query Execution Plan.'' \url{https://dev.mysql.com/doc/refman/8.4/en/execution-plan-information.html}
 \bibitem{r6} Oracle, ``VirtualBox 7.2 User Guide: Virtual Networking.'' \url{https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html}
